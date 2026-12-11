@@ -44,6 +44,13 @@ export default function App() {
     e.finale(16)
   }, [])
 
+  const launchMega = useCallback(() => {
+    const e = engineRef.current
+    if (!e) return
+    setStarted(true)
+    e.megaFinale(160)
+  }, [])
+
   const toggleAuto = useCallback(() => {
     const e = engineRef.current
     if (!e) return
@@ -83,11 +90,13 @@ export default function App() {
         launchRandom()
       } else if (ev.key === 'f' || ev.key === 'F') {
         launchFinale()
+      } else if (ev.key === 'm' || ev.key === 'M') {
+        launchMega()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [launchRandom, launchFinale])
+  }, [launchRandom, launchFinale, launchMega])
 
   return (
     <div className="app">
@@ -119,6 +128,10 @@ export default function App() {
         <button className="btn" onClick={launchFinale}>
           <span className="btn-icon">💥</span>
           齐射
+        </button>
+        <button className="btn btn-mega" onClick={launchMega} title="10 倍齐射（快捷键 M）">
+          <span className="btn-icon">🎇</span>
+          齐射 ×10
         </button>
         <button
           className={`btn ${auto ? 'is-on' : ''}`}

@@ -288,6 +288,41 @@ export class Fireworks {
     if (this.soundOn && this.audio) this.boomAt(0.55, 1.6)
   }
 
+  /**
+   * 10x finale: a sustained barrage of `n` shells fired in waves over a few
+   * seconds (instead of all at once, which would just white-out the sky).
+   */
+  megaFinale(n = 160) {
+    const waves = 11
+    const perWave = Math.max(2, Math.round(n / waves))
+    const gap = 0.42
+    const prevMax = this.max
+    this.max = Math.max(prevMax, 7600)
+
+    for (let w = 0; w < waves; w++) {
+      this.queue.push({
+        t: w * gap,
+        fn: () => {
+          for (let i = 0; i < perWave; i++) {
+            this.launch(
+              this.w * rand(0.03, 0.97),
+              this.h * rand(0.1, 0.58),
+              { scale: rand(0.72, 1.3) },
+            )
+          }
+          if (this.soundOn) this.boomAt(0.3, 1.4)
+        },
+      })
+    }
+    // let the sky burn down, then restore the normal particle ceiling
+    this.queue.push({
+      t: waves * gap + 9,
+      fn: () => {
+        this.max = prevMax
+      },
+    })
+  }
+
   /** Direct burst at a point, no rocket. */
   burstAt(x, y, conf = {}) {
     this.explode(x, y, {

@@ -52,7 +52,8 @@ src/styles.css            # 毛玻璃 UI + 渐变夜空 + 星空
 - **音效**：WebAudio 现场合成——噪声带通过滤波模拟呼啸，低频正弦 + 噪声爆音模拟爆炸，不加载任何音频文件。
 - **偏好适配**：`prefers-reduced-motion` 下关闭 UI 动画，移动端重排按钮布局。
 - **UI**：液态玻璃按钮的视觉语言参考了 [Glisse](https://glisse.kelvinzhang.com/docs/components/button)——
-  扁平半透明填充 + 1px 渐变描边高光（`mask-composite` 挖出的环）+ 单一强调色填充主操作，图标统一为 1.6px 线性图标。
+  无色透明填充 + 1px 渐变描边高光（`mask-composite` 挖出的环）+ 斜向反光渐变，
+  主操作与开关只靠玻璃透明度区分层级，图标统一为 1.6px 线性图标。
 
 ## 🚀 本地开发
 

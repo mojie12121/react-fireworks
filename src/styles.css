@@ -1,0 +1,622 @@
+:root {
+  --bg: #03040a;
+  --ink: #f5f7ff;
+  --muted: rgba(226, 233, 255, 0.56);
+
+  /* unified palette: neutral glass + one warm accent */
+  --accent: #ffc98a;
+  --accent-soft: rgba(255, 201, 138, 0.5);
+  --accent-glow: rgba(255, 176, 110, 0.55);
+
+  /* glass layers */
+  --fill-top: rgba(255, 255, 255, 0.14);
+  --fill-bottom: rgba(255, 255, 255, 0.035);
+  --edge-top: rgba(255, 255, 255, 0.5);
+  --edge-bottom: rgba(255, 255, 255, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------------------------------------------------------------- sky back */
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 118%, rgba(38, 62, 140, 0.5) 0%, transparent 62%),
+    radial-gradient(70% 55% at 12% 6%, rgba(92, 48, 150, 0.32) 0%, transparent 60%),
+    radial-gradient(70% 55% at 88% 12%, rgba(10, 74, 118, 0.34) 0%, transparent 60%),
+    radial-gradient(160% 120% at 50% 40%, #0a1024 0%, #05070f 55%, #02030a 100%);
+}
+
+/* star field: two offset grids so it doesn't read as a lattice */
+.sky::before,
+.sky::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+}
+
+.sky::before {
+  background-image: radial-gradient(1.5px 1.5px at 30px 40px, rgba(255, 255, 255, 0.85), transparent 100%),
+    radial-gradient(1.2px 1.2px at 130px 90px, rgba(198, 220, 255, 0.7), transparent 100%),
+    radial-gradient(1px 1px at 70px 160px, rgba(255, 255, 255, 0.55), transparent 100%);
+  background-size: 180px 210px, 240px 190px, 150px 170px;
+  opacity: 0.75;
+  animation: twinkle 7s ease-in-out infinite;
+}
+
+.sky::after {
+  background-image: radial-gradient(1.1px 1.1px at 90px 20px, rgba(255, 255, 255, 0.6), transparent 100%),
+    radial-gradient(0.9px 0.9px at 40px 110px, rgba(180, 214, 255, 0.5), transparent 100%);
+  background-size: 260px 240px, 320px 200px;
+  opacity: 0.5;
+  animation: twinkle 11s ease-in-out infinite reverse;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* -------------------------------------------------------------- fx canvas */
+.fx {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* vignette on top of the effect, under the UI */
+.app::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(115% 85% at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  z-index: 2;
+}
+
+/* -------------------------------------------------------------------- brand */
+/* Liquid-glass badge sharing the buttons' rim/highlight language. Static:
+   no looping shimmer, the glass simply sits on the sky. */
+.brand {
+  position: absolute;
+  top: clamp(18px, 3.2vh, 34px);
+  left: clamp(18px, 3.2vw, 40px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 16px 8px 9px;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 18px;
+  overflow: hidden;
+  -webkit-font-smoothing: auto;
+  background-color: rgba(16, 20, 34, 0.34);
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.055) 32%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 16px 30px -18px rgba(0, 0, 0, 0.95), 0 3px 10px -6px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+}
+
+/* 1px gradient rim carved with mask-composite, same recipe as .btn::before */
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.24) 24%,
+    rgba(255, 255, 255, 0.07) 58%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* diagonal specular sheen across the glass */
+.brand::after {
+  content: '';
+  position: absolute;
+  inset: -60% -20%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.13) 44%,
+    rgba(255, 255, 255, 0.03) 50%,
+    transparent 58%
+  );
+}
+
+.brand-mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  color: #ffd9ad;
+  background:
+    radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, 0.26), transparent 58%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 10px -6px rgba(0, 0, 0, 0.8);
+}
+
+.brand-mark svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.brand-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1;
+}
+
+.brand-word {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.98);
+}
+
+.brand-sub {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: rgba(235, 240, 255, 0.7);
+}
+
+/* --------------------------------------------------------------------- hud */
+.hud {
+  position: absolute;
+  top: clamp(18px, 3.2vh, 34px);
+  right: clamp(18px, 3.2vw, 40px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)) padding-box,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0.16))
+      border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px -14px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  pointer-events: none;
+}
+
+.hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 1px rgba(255, 255, 255, 0.6);
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* -------------------------------------------------------------------- hint */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(124px, 17vh, 170px);
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 5;
+  font-size: clamp(12px, 1.5vw, 13.5px);
+  letter-spacing: 0.16em;
+  color: rgba(232, 238, 255, 0.6);
+  white-space: nowrap;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  pointer-events: none;
+  animation: hintFloat 3.8s ease-in-out infinite;
+}
+
+.hint.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@keyframes hintFloat {
+  0%,
+  100% {
+    color: rgba(232, 238, 255, 0.46);
+  }
+  50% {
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+/* --------------------------------------------------------------- action row */
+/* No wrapping panel: this is a layout row only (transparent, no padding, no
+   rim, no blur). Every button is its own self-contained piece of glass. */
+.actions {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(26px, 4.6vh, 48px);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+
+/* -------------------------------------------------------------------- btn */
+.btn {
+  --rim-top: rgba(255, 255, 255, 0.7);
+  --rim-mid: rgba(255, 255, 255, 0.18);
+  --rim-low: rgba(255, 255, 255, 0.05);
+  --rim-bottom: rgba(255, 255, 255, 0.26);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background-color: rgba(16, 20, 34, 0.34);
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 18px 34px -20px rgba(0, 0, 0, 0.95), 0 4px 12px -8px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--rim-top) 0%,
+    var(--rim-mid) 24%,
+    var(--rim-low) 58%,
+    var(--rim-bottom) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.btn-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: inherit;
+  opacity: 0.92;
+  transition: opacity 0.2s ease;
+}
+
+.btn-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.btn:hover {
+  background-color: rgba(28, 34, 54, 0.44);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 22px 40px -20px rgba(0, 0, 0, 1), 0 6px 16px -10px rgba(0, 0, 0, 0.85);
+}
+
+.btn:hover .btn-icon {
+  opacity: 1;
+}
+
+.btn:active {
+  background-color: rgba(44, 50, 72, 0.5);
+  transform: translateY(0) scale(0.985);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 3px;
+}
+
+/* primary: the one filled, accent-coloured action */
+.btn-primary {
+  --rim-top: rgba(255, 255, 255, 0.9);
+  --rim-mid: rgba(255, 255, 255, 0.34);
+  --rim-low: rgba(255, 255, 255, 0.14);
+  --rim-bottom: rgba(255, 255, 255, 0.42);
+
+  color: #fff;
+  font-weight: 600;
+  padding: 0 19px;
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 16px 34px -18px rgba(255, 255, 255, 0.45),
+    0 10px 24px -16px rgba(0, 0, 0, 0.9);
+}
+
+.btn-primary:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 20px 42px -18px rgba(255, 255, 255, 0.55),
+    0 12px 26px -16px rgba(0, 0, 0, 0.9);
+}
+
+.btn-primary:active {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* volley: same glass, warmed with the accent so it reads as a louder action */
+.btn-mega {
+  --rim-top: rgba(255, 255, 255, 0.72);
+  --rim-mid: rgba(255, 255, 255, 0.2);
+  --rim-low: rgba(255, 255, 255, 0.06);
+  --rim-bottom: rgba(255, 255, 255, 0.32);
+
+  background-color: rgba(16, 20, 34, 0.32);
+}
+
+.btn-mega:hover {
+  background-color: rgba(34, 38, 58, 0.46);
+  color: #fff;
+}
+
+.btn-mega:active {
+  background-color: rgba(46, 50, 72, 0.5);
+}
+
+/* toggles: accent-tinted glass instead of a different hue */
+.btn.is-on {
+  --rim-top: rgba(255, 255, 255, 0.92);
+  --rim-mid: rgba(255, 255, 255, 0.36);
+  --rim-low: rgba(255, 255, 255, 0.14);
+  --rim-bottom: rgba(255, 255, 255, 0.45);
+
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 14px 30px -18px rgba(0, 0, 0, 0.95);
+}
+
+.btn.is-on .btn-icon {
+  opacity: 1;
+}
+
+.btn.is-on:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+/* -------------------------------------------------------------------- foot */
+.foot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(8px, 1.4vh, 14px);
+  transform: translateX(-50%);
+  z-index: 4;
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(200, 212, 240, 0.28);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ mobile */
+@media (max-width: 560px) {
+  .actions {
+    gap: 6px;
+    width: calc(100% - 24px);
+  }
+
+  .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    padding: 0 10px;
+  }
+
+  .btn-mega {
+    padding: 0 6px;
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .btn-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .brand {
+    gap: 8px;
+    padding: 6px 13px 6px 7px;
+    border-radius: 15px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .brand-mark svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .brand-text {
+    gap: 3px;
+  }
+
+  .brand-word {
+    font-size: 14px;
+    letter-spacing: 0.015em;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .hud {
+    font-size: 10px;
+    padding: 6px 10px;
+  }
+
+  .hint {
+    bottom: clamp(140px, 20vh, 190px);
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 380px) {
+  /* no room for the subtitle next to the stats pill: keep the wordmark alone */
+  .brand-sub {
+    display: none;
+  }
+
+  .brand-word {
+    font-size: 13px;
+  }
+
+  .btn {
+    padding: 0 6px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+
+  .btn-primary {
+    padding: 0 8px;
+  }
+
+  .btn-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-dot,
+  .hint,
+  .sky::before,
+  .sky::after {
+    animation: none;
+  }
+}
